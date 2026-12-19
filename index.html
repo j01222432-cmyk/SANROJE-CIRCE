@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Circuitos · Instalaciones eléctricas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=vista3d19">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Para explicar en obra</p>
+        <h1 id="page-title">Circuito simple</h1>
+        <p class="sub" id="page-sub">Interruptor simple · 3 luminarias · línea y neutro · sin tierra</p>
+      </div>
+      <div class="pills" id="pills">
+        <span class="pill live" id="pill-breaker">Breaker cerrado</span>
+        <span class="pill off" id="pill-lamp">Lámparas apagadas</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="circuits" aria-label="Circuitos">
+    <div class="wrap">
+      <span class="circuits-label">Circuitos</span>
+      <button type="button" class="circuit-btn" data-circuit="simple" aria-current="page">Simple</button>
+      <button type="button" class="circuit-btn" data-circuit="conmutacion">Conmutación</button>
+      <button type="button" class="circuit-btn" data-circuit="doble">Dobles</button>
+      <button type="button" class="circuit-btn" data-circuit="hogar">Arma tu circuito hogar</button>
+    </div>
+  </nav>
+
+  <main>
+    <section class="sheet" aria-label="Tablero del circuito">
+      <div class="sheet-tab" id="sheet-tab">Circuito simple · así se conecta</div>
+      <div class="zoom-bar" id="zoom-bar" hidden>
+        <button type="button" class="tool-btn" id="tool-pointer" aria-label="Puntero" aria-pressed="true" title="Puntero: seleccionar elementos y cables">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.2 18.4 12.1l-5.7 1.3 3.2 6.4-2.5 1.2-3.2-6.4-4.2 4.1z"/></svg>
+        </button>
+        <button type="button" class="tool-btn" id="tool-hand" aria-label="Mano" aria-pressed="false" title="Mano: desplazar el plano sin mover nada">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 11.2V6.4a1.3 1.3 0 0 1 2.6 0v4.2h.4V5.2a1.3 1.3 0 0 1 2.6 0v5.4h.4V6.4a1.3 1.3 0 0 1 2.6 0v5.2h.4V8.6a1.3 1.3 0 0 1 2.6 0v6.2c0 3.3-2.2 5.7-5.6 5.7h-1.2c-2.2 0-3.6-.8-4.8-2.4L5.4 14a1.35 1.35 0 0 1 2.2-1.5l.6.8z"/></svg>
+        </button>
+        <button type="button" id="zoom-out" aria-label="Alejar">−</button>
+        <button type="button" id="zoom-in" aria-label="Acercar">+</button>
+        <button type="button" id="zoom-fit">Ver todo</button>
+        <button type="button" id="zoom-panel">Controles</button>
+        <button type="button" id="zoom-lines">Cableado</button>
+        <button type="button" id="zoom-3d">Vista 3D</button>
+        <button type="button" id="zoom-save">Guardar disposición</button>
+        <button type="button" id="zoom-open">Abrir disposición</button>
+        <button type="button" id="zoom-save-flow">Guardar flujo</button>
+        <button type="button" id="zoom-open-flow">Abrir flujo</button>
+        <button type="button" id="zoom-new-flow">Nuevo flujo</button>
+        <button type="button" id="zoom-clear">Borrar flujo</button>
+        <span id="zoom-level">100%</span>
+      </div>
+      <svg id="board" class="breaker-on" viewBox="0 0 1040 600" role="img">
+        <title id="board-title">Circuito simple con interruptor y 3 luminarias</title>
+      </svg>
+      <div id="join-box" hidden>
+        <p id="join-title">Qué luminarias quieres unir</p>
+        <div id="join-pair-wrap" hidden>
+          <p>Con qué conmutador deseo unir</p>
+          <select id="join-pair"></select>
+        </div>
+        <p id="join-group-title" hidden>Qué luminarias va a conmutar</p>
+        <div id="join-range">
+          <label><span id="join-from-label">Desde</span>
+            <input id="join-from" type="number" min="1" value="1">
+          </label>
+          <label><span id="join-to-label">Hasta</span>
+            <input id="join-to" type="number" min="1" value="1">
+          </label>
+        </div>
+        <label id="join-list-wrap" hidden>
+          <span>Luminarias</span>
+          <input id="join-list" type="text" placeholder="1, 5, 6" autocomplete="off">
+        </label>
+        <div id="join-doble" hidden>
+          <label><span>Interruptor 1</span>
+            <input id="join-doble-1" type="text" placeholder="1, 5, 6" autocomplete="off">
+          </label>
+          <label><span>Interruptor 2</span>
+            <input id="join-doble-2" type="text" placeholder="Vacío si no se usa" autocomplete="off">
+          </label>
+        </div>
+        <div id="join-exits" hidden>
+          <p>De qué punto sale cada conmutador</p>
+          <label><span id="join-exit-a-label">Sale de este conmutador</span>
+            <input id="join-exit-a" type="number" min="1" value="1">
+          </label>
+          <label><span id="join-exit-b-label">Sale del otro conmutador</span>
+            <input id="join-exit-b" type="number" min="1" value="4">
+          </label>
+        </div>
+        <div id="join-switch-actions" hidden>
+          <button type="button" id="join-change">Cambiar para apagar o encender</button>
+          <button type="button" id="join-delete">Eliminar</button>
+        </div>
+        <p id="join-note"></p>
+        <div class="join-actions">
+          <button type="button" id="join-ok">Crear unión</button>
+          <button type="button" id="join-cancel">Cancelar</button>
+        </div>
+      </div>
+      <div id="diagram-box" hidden>
+        <p>Flujos guardados</p>
+        <div id="diagram-list"></div>
+        <button type="button" id="diagram-close">Cerrar</button>
+      </div>
+      <div id="layout-box" hidden>
+        <p>Disposiciones guardadas</p>
+        <div id="layout-list"></div>
+        <button type="button" id="layout-close">Cerrar</button>
+      </div>
+      <div id="wire-window" hidden>
+        <div class="wire-window-bar">
+          <strong>Cableado del flujo</strong>
+          <span>Arrastra piezas y cables para acomodarlos.</span>
+          <button type="button" class="tool-btn" id="wire-tool-pointer" aria-label="Puntero del cableado" aria-pressed="true" title="Puntero: seleccionar elementos y cables">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.2 18.4 12.1l-5.7 1.3 3.2 6.4-2.5 1.2-3.2-6.4-4.2 4.1z"/></svg>
+          </button>
+          <button type="button" class="tool-btn" id="wire-tool-hand" aria-label="Mano del cableado" aria-pressed="false" title="Mano: desplazar el plano sin mover nada">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 11.2V6.4a1.3 1.3 0 0 1 2.6 0v4.2h.4V5.2a1.3 1.3 0 0 1 2.6 0v5.4h.4V6.4a1.3 1.3 0 0 1 2.6 0v5.2h.4V8.6a1.3 1.3 0 0 1 2.6 0v6.2c0 3.3-2.2 5.7-5.6 5.7h-1.2c-2.2 0-3.6-.8-4.8-2.4L5.4 14a1.35 1.35 0 0 1 2.2-1.5l.6.8z"/></svg>
+          </button>
+          <button type="button" id="wire-zoom-out" aria-label="Alejar cableado">−</button>
+          <button type="button" id="wire-zoom-in" aria-label="Acercar cableado">+</button>
+          <button type="button" id="wire-zoom-fit">Ver todo</button>
+          <span id="wire-zoom-level">100%</span>
+          <button type="button" id="wire-save">Guardar cableado</button>
+          <button type="button" id="wire-close">Cerrar</button>
+        </div>
+        <div id="wire-plane">
+          <svg id="wire-board" viewBox="0 0 1200 800" role="img" aria-label="Cableado del flujo"></svg>
+        </div>
+        <p id="wire-save-note"></p>
+      </div>
+      <div id="view3d-window" hidden>
+        <div class="wire-window-bar view3d-bar">
+          <strong>Vista 3D · Editor de maqueta eléctrica</strong>
+          <span id="view3d-status">Explora con mouse/WASD · elige una pieza en la paleta para construir.</span>
+          <button type="button" id="view3d-cam-iso">Isométrica</button>
+          <button type="button" id="view3d-cam-free" aria-pressed="false">Cámara libre</button>
+          <button type="button" id="view3d-cam-under">Debajo de luminaria</button>
+          <button type="button" id="view3d-cam-above">Arriba del zócalo</button>
+          <button type="button" id="view3d-blank" title="Empezar desde un plano eléctrico vacío (1 piso)">Plano vacío</button>
+          <button type="button" id="view3d-load-d1" title="Cargar el Diseño 1 guardado en el repositorio">Diseño 1</button>
+          <button type="button" id="view3d-export-json" title="Descargar tu diseño actual completo (3D + circuitos) como diseno1.json">Exportar .json</button>
+          <button type="button" id="view3d-import-json" title="Importar un archivo de diseño .json">Importar .json</button>
+          <input type="file" id="view3d-import-file" accept=".json,application/json" hidden>
+          <button type="button" id="view3d-blank3" title="Plano eléctrico en blanco de 3 pisos con paredes, pisos y techos transparentes seleccionables">Plano vacío 3P</button>
+          <button type="button" id="view3d-preset-comm2" title="Cargar circuito de conmutación con 3 focos y 2 interruptores">3 focos · 2 int.</button>
+          <button type="button" id="view3d-preset-comm4" title="Cargar circuito con 4 borneras: B1 solo de paso y conmutación para B2, B3 y B4">4 borneras (B1 paso)</button>
+          <button type="button" id="view3d-preset-stair3" title="Plano de 3 pisos con escalera media abierta: B1 paso en descanso P2, B2-B3 en techo P2, B4 bajo techo entrada P1, conmutadores y llave en pared derecha">Escalera 3 pisos</button>
+          <button type="button" id="view3d-splices" aria-pressed="false" title="Oculta cajas octogonales y abre interruptores para ver empalmes y borneras">Ver empalmes: OFF</button>
+          <button type="button" id="view3d-tape" aria-pressed="false" title="Envuelve los empalmes de cobre con cinta aislante negra">Cinta aislante: OFF</button>
+          <button type="button" id="view3d-xray" aria-pressed="true" title="Vuelve transparentes y seleccionables las 4 paredes del contorno, pisos y techos">Estructura transparente: ON</button>
+          <button type="button" id="view3d-face2d-btn" aria-pressed="false" title="Abre el editor 2D interactivo de la pared o techo elegido para agregar y arrastrar interruptores, llave y focos">Editor 2D de cara</button>
+          <button type="button" id="view3d-breaker">Llave térmica</button>
+          <button type="button" id="view3d-close">Cerrar</button>
+        </div>
+        <div class="view3d-body">
+          <aside id="view3d-palette" aria-label="Paleta de construcción 3D">
+            <div class="pal-section pal-elec-box">
+              <h4>1. Plano eléctrico (desde cero)</h4>
+              <div class="pal-tools">
+                <button type="button" class="pal-tool is-active" data-pal-tool="select">Explorar / Clic</button>
+                <button type="button" class="pal-tool" data-pal-tool="lamp">+ Bornera / Foco</button>
+                <button type="button" class="pal-tool" data-pal-tool="switch">+ Interruptor</button>
+                <button type="button" class="pal-tool" data-pal-tool="conduit">+ Tubo PVC (unir)</button>
+              </div>
+              <div class="pal-grid pal-mt">
+                <label><span>Piso nuevo elem.</span>
+                  <select id="el-new-floor">
+                    <option value="1" selected>Piso 1</option>
+                    <option value="2">Piso 2</option>
+                    <option value="3">Piso 3</option>
+                  </select>
+                </label>
+                <label><span>Tipo nuevo int.</span>
+                  <select id="el-new-sw-type">
+                    <option value="conmutacion" selected>Conmutador</option>
+                    <option value="simple">Simple</option>
+                    <option value="cruzamiento">Cruzamiento</option>
+                    <option value="doble">Doble</option>
+                  </select>
+                </label>
+              </div>
+              <div class="pal-grid pal-mt">
+                <label><span>Pared bajada</span>
+                  <select id="el-new-sw-wall">
+                    <option value="north" selected>Norte (fondo)</option>
+                    <option value="east">Este (der.)</option>
+                    <option value="west">Oeste (izq.)</option>
+                    <option value="south">Sur (frente)</option>
+                  </select>
+                </label>
+                <label><span>Llave · Piso / Pared</span>
+                  <div class="pal-row">
+                    <select id="el-panel-floor" aria-label="Piso de llave térmica">
+                      <option value="1" selected>P1</option>
+                      <option value="2">P2</option>
+                      <option value="3">P3</option>
+                    </select>
+                    <select id="el-panel-wall" aria-label="Pared de llave térmica">
+                      <option value="west" selected>Oeste</option>
+                      <option value="east">Este</option>
+                      <option value="north">Norte</option>
+                      <option value="south">Sur</option>
+                    </select>
+                  </div>
+                </label>
+              </div>
+              <div class="pal-row pal-mt">
+                <button type="button" id="el-quick-lamp" title="Agrega la siguiente bornera B en el techo del piso elegido">+ Bornera rápida</button>
+                <button type="button" id="el-quick-switch" title="Agrega el siguiente interruptor en la pared y piso elegidos">+ Int. rápido</button>
+              </div>
+              <button type="button" id="el-panel-apply" class="pal-btn-full pal-mt" title="Mover la llave térmica al piso y pared seleccionados">Ubicar llave térmica</button>
+              <p class="pal-hint" id="pal-hint">Modo explorar: clic en interruptores, cables o piezas 3D.</p>
+            </div>
+
+            <div class="pal-section pal-elec-box" id="pal-conduits">
+              <h4>2. Paso de tubería PVC (techo y pared)</h4>
+              <div class="pal-grid">
+                <label><span>Desde</span><select id="el-link-a"></select></label>
+                <label><span>Hasta</span><select id="el-link-b"></select></label>
+              </div>
+              <button type="button" id="el-link-add" class="pal-btn-full pal-mt">+ Tender tubo PVC</button>
+              <div id="el-links-list" class="el-chip-list"></div>
+            </div>
+
+            <div class="pal-section pal-elec-box" id="pal-flow-cfg">
+              <h4>3. Conexión y focos que intervienen</h4>
+              <div id="el-sw-empty" class="pal-hint">Agrega al menos un interruptor para configurar su conexión.</div>
+              <div id="el-sw-form" hidden>
+                <label class="el-field"><span>Interruptor a configurar</span><select id="el-sw-select"></select></label>
+                <div class="pal-grid pal-mt">
+                  <label><span>Conexión</span>
+                    <select id="el-sw-type">
+                      <option value="conmutacion">Conmutada</option>
+                      <option value="simple">Simple</option>
+                      <option value="cruzamiento">Cruzamiento</option>
+                      <option value="doble">Doble</option>
+                    </select>
+                  </label>
+                  <label><span>Piso</span>
+                    <select id="el-sw-floor">
+                      <option value="1">Piso 1</option>
+                      <option value="2">Piso 2</option>
+                      <option value="3">Piso 3</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="pal-grid pal-mt">
+                  <label><span>Pared</span>
+                    <select id="el-sw-wall">
+                      <option value="north">Norte (fondo)</option>
+                      <option value="east">Este (der.)</option>
+                      <option value="west">Oeste (izq.)</option>
+                      <option value="south">Sur (frente)</option>
+                    </select>
+                  </label>
+                  <label><span>Sale de bornera</span><select id="el-sw-exit"></select></label>
+                </div>
+                <div class="pal-grid pal-mt">
+                  <label id="el-sw-pair-wrap"><span>Emparejar con</span><select id="el-sw-pair"></select></label>
+                </div>
+                <div class="el-field pal-mt">
+                  <span id="el-sw-lamps-label">Focos controlados (sin marcar = solo paso)</span>
+                  <div id="el-sw-lamps" class="el-lamp-checks"></div>
+                  <div id="el-sw-lamps-b-wrap" hidden>
+                    <span>Tecla 2 (L2/C2) · focos que controla</span>
+                    <div id="el-sw-lamps-b" class="el-lamp-checks"></div>
+                  </div>
+                </div>
+                <div class="pal-row pal-mt">
+                  <button type="button" id="el-sw-apply" class="is-primary">Aplicar conexión</button>
+                  <button type="button" id="el-sw-del" class="is-danger">Quitar int.</button>
+                </div>
+                <p id="el-flow-summary" class="pal-hint"></p>
+              </div>
+            </div>
+
+            <div class="pal-section">
+              <h4>Arquitectura 3D (paredes y pisos)</h4>
+              <div class="pal-tools">
+                <button type="button" class="pal-tool" data-pal-tool="wall">+ Pared</button>
+                <button type="button" class="pal-tool" data-pal-tool="stairs">+ Escalera recta</button>
+                <button type="button" class="pal-tool" data-pal-tool="stairsL">+ Escalera en L</button>
+                <button type="button" class="pal-tool" data-pal-tool="floor">+ Piso sólido</button>
+                <button type="button" class="pal-tool" data-pal-tool="ceiling">+ Techo transp.</button>
+              </div>
+            </div>
+
+            <div class="pal-section" id="pal-dims">
+              <h4>Tamaño de pieza nueva (m)</h4>
+              <div class="pal-grid">
+                <label><span>Derecha / Izq. (ancho)</span><input id="pal-w" type="number" step="0.25" min="0.2" max="20" value="3"></label>
+                <label><span>Alto</span><input id="pal-h" type="number" step="0.1" min="0.08" max="8" value="2.75"></label>
+                <label><span>Adelante / Atrás</span><input id="pal-d" type="number" step="0.05" min="0.08" max="20" value="0.16"></label>
+                <label><span>Subir / Bajar (nivel)</span><input id="pal-y" type="number" step="0.25" min="0" max="20" value="0"></label>
+              </div>
+              <div class="pal-row">
+                <label class="pal-inline"><span>Peldaños</span><input id="pal-steps" type="number" min="3" max="24" value="10"></label>
+                <button type="button" id="pal-rotate">Rotar 90° (R)</button>
+              </div>
+            </div>
+
+            <div class="pal-section">
+              <h4>Ambiente base y pisos</h4>
+              <div class="pal-floors" id="room-floors" role="group" aria-label="Cantidad de pisos">
+                <button type="button" data-floors="1" class="is-active">1 piso</button>
+                <button type="button" data-floors="2">2 pisos</button>
+                <button type="button" data-floors="3">3 pisos</button>
+                <button type="button" data-floors="4">4 pisos</button>
+              </div>
+              <div class="pal-grid pal-mt">
+                <label style="grid-column: 1 / -1;"><span>Forma del terreno</span>
+                  <select id="room-shape">
+                    <option value="rect">Rectángulo (normal)</option>
+                    <option value="L">En L</option>
+                    <option value="L-inv">En L inversa</option>
+                    <option value="U">En U (patio central)</option>
+                    <option value="hex">Hexagonal (6 lados)</option>
+                    <option value="trap">Trapecio / Irregular</option>
+                    <option value="custom">Personalizado (vértices x,z)</option>
+                  </select>
+                </label>
+              </div>
+              <div id="room-l-wrap" class="pal-mt" hidden>
+                <div style="font-size:11px;color:#93c5fd;font-weight:700;margin-bottom:4px;">2 bloques pegados (forman la L juntos):</div>
+                <div class="pal-grid">
+                  <label><span>Adelante · Ancho (m)</span><input id="room-l-fw" type="number" step="0.5" min="1.5" max="24" value="6"></label>
+                  <label><span>Adelante · Fondo (m)</span><input id="room-l-fd" type="number" step="0.5" min="1.5" max="24" value="6"></label>
+                  <label><span>Al fondo · Ancho (m)</span><input id="room-l-bw" type="number" step="0.5" min="1.5" max="24" value="10"></label>
+                  <label><span>Al fondo · Fondo (m)</span><input id="room-l-bd" type="number" step="0.5" min="1.5" max="24" value="4"></label>
+                </div>
+              </div>
+              <div id="room-poly-wrap" class="pal-mt" hidden>
+                <label style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:#cbd5e1;">
+                  <span>Vértices del terreno en metros (x,z por línea):</span>
+                  <textarea id="room-poly-text" rows="4" style="width:100%;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px;font-family:monospace;font-size:11px;">-4, -3&#10;3, -3&#10;4, 0&#10;2, 3&#10;-4, 3</textarea>
+                </label>
+              </div>
+              <div class="pal-grid pal-mt">
+                <label><span>Derecha / Izq.</span><input id="room-w" type="number" step="0.5" min="3" max="24" value="8.4"></label>
+                <label><span>Adelante / Atrás</span><input id="room-d" type="number" step="0.5" min="3" max="24" value="6.2"></label>
+                <label><span>Alto por piso</span><input id="room-h" type="number" step="0.1" min="2" max="6" value="2.75"></label>
+              </div>
+              <button type="button" id="room-apply" class="pal-btn-full">Aplicar terreno / tamaño</button>
+            </div>
+
+            <div class="pal-section" id="pal-selected" hidden>
+              <h4 id="pal-sel-title">Pieza seleccionada</h4>
+              <div class="pal-row pal-mb">
+                <button type="button" id="sel-move" class="is-primary">Mover libre (M)</button>
+                <button type="button" id="sel-magnet" aria-pressed="true" title="Imán suave a paredes y bordes">Imán: ON</button>
+              </div>
+              <div class="pal-style-row">
+                <span>Estilo / Material</span>
+                <div class="pal-swatches" id="sel-styles">
+                  <button type="button" data-style="concreto" title="Concreto claro" style="background:#c2b8a8"></button>
+                  <button type="button" data-style="madera" title="Madera cálida" style="background:#a47148"></button>
+                  <button type="button" data-style="piedra" title="Piedra gris" style="background:#7c8591"></button>
+                  <button type="button" data-style="blanco" title="Blanco obra" style="background:#f1efe9"></button>
+                  <button type="button" data-style="ladrillo" title="Terracota / Ladrillo" style="background:#b55d46"></button>
+                </div>
+              </div>
+              <div class="pal-row pal-mb">
+                <button type="button" data-scale="0.85">Pequeño</button>
+                <button type="button" data-scale="1">Mediano</button>
+                <button type="button" data-scale="1.2">Grande</button>
+              </div>
+              <div class="pal-grid">
+                <label><span>Ancho</span><input id="sel-w" type="number" step="0.1" min="0.1" max="20"></label>
+                <label><span>Alto</span><input id="sel-h" type="number" step="0.1" min="0.05" max="8"></label>
+                <label><span>Fondo</span><input id="sel-d" type="number" step="0.05" min="0.05" max="20"></label>
+                <label><span>Subir / Bajar</span><input id="sel-y" type="number" step="0.25" min="0" max="20"></label>
+                <label><span>Derecha / Izq.</span><input id="sel-x" type="number" step="0.1" min="-15" max="15"></label>
+                <label><span>Adelante / Atrás</span><input id="sel-z" type="number" step="0.1" min="-15" max="15"></label>
+              </div>
+              <div class="pal-row">
+                <button type="button" id="sel-rot">Rotar 90° (R)</button>
+                <button type="button" id="sel-del" class="is-danger">Eliminar</button>
+              </div>
+            </div>
+
+            <div class="pal-section pal-footer">
+              <div class="pal-row">
+                <button type="button" id="pal-save">Guardar 3D</button>
+                <button type="button" id="pal-clear" class="is-danger">Limpiar</button>
+              </div>
+              <p class="pal-hint" id="pal-save-note"></p>
+            </div>
+          </aside>
+
+          <div class="view3d-canvas-wrap">
+            <div id="view3d-stage" aria-label="Visor 3D del circuito eléctrico"></div>
+            <div id="view3d-hud" hidden></div>
+            <div id="view3d-top-actions" hidden aria-label="Acciones del objeto activo"></div>
+            <div id="view3d-spellbar" hidden></div>
+          </div>
+
+          <aside id="view3d-face2d" hidden aria-label="Editor 2D de pared o techo">
+            <div class="f2d-head">
+              <div>
+                <strong id="f2d-title">Pared Este (der.) · Piso 2</strong>
+                <span id="f2d-sub">Arrastra interruptores o llave en el plano 2D · se actualiza en vivo en 3D</span>
+              </div>
+              <button type="button" id="f2d-close" title="Cerrar editor 2D">×</button>
+            </div>
+            <div class="f2d-nav">
+              <label><span>Piso</span>
+                <select id="f2d-floor">
+                  <option value="1">Piso 1</option>
+                  <option value="2">Piso 2</option>
+                  <option value="3">Piso 3</option>
+                </select>
+              </label>
+              <label><span>Cara a editar</span>
+                <select id="f2d-face">
+                  <option value="wall:east">Pared Este (der.)</option>
+                  <option value="wall:north">Pared Norte (fondo)</option>
+                  <option value="wall:west">Pared Oeste (izq.)</option>
+                  <option value="wall:south">Pared Sur (frente)</option>
+                  <option value="ceiling">Techo del piso (focos)</option>
+                </select>
+              </label>
+            </div>
+            <div class="f2d-toolbar" id="f2d-toolbar"></div>
+            <div class="f2d-stage-wrap">
+              <svg id="f2d-svg" viewBox="0 0 420 290" role="img" aria-label="Plano 2D de la cara seleccionada"></svg>
+            </div>
+            <div class="f2d-coords" id="f2d-coords">Haz clic en un elemento para moverlo o usa los botones para agregar.</div>
+            <div class="f2d-inspector" id="f2d-inspector" hidden></div>
+          </aside>
+        </div>
+        <div class="view3d-legend">
+          <span><i class="swatch-line"></i>Línea / Fase</span>
+          <span><i class="swatch-neutral"></i>Neutro</span>
+          <span><i class="swatch-trav"></i>Viajero L1 (Borne 1)</span>
+          <span><i class="swatch-trav2"></i>Viajero L2 (Borne 2)</span>
+          <span><i class="swatch-ret"></i>Retorno (Borne C)</span>
+          <span><i class="swatch-tube"></i>Tubo PVC</span>
+          <span id="view3d-lamp-count"></span>
+        </div>
+      </div>
+      <div id="switch-change" hidden>
+        <p>Cambiar disposición para apagar o encender</p>
+        <div id="switch-change-list"></div>
+        <button type="button" id="switch-change-close">Cerrar</button>
+      </div>
+    </section>
+
+    <aside class="panel" id="home-panel" hidden></aside>
+    <aside class="panel" id="example-panel">
+      <section class="status" id="status">
+        <span class="bulb-ico" aria-hidden="true"></span>
+        <div>
+          <h2 id="status-title">Lámparas apagadas</h2>
+          <p id="status-sub">Hay tensión hasta el interruptor</p>
+        </div>
+      </section>
+
+      <div class="actions" id="actions"></div>
+
+      <p class="now is-hot" id="now"></p>
+
+      <section class="rule">
+        <h3>Así se cablea</h3>
+        <ol id="rule-list"></ol>
+      </section>
+
+      <section>
+        <h3>Cables</h3>
+        <div class="cables" id="cables"></div>
+      </section>
+
+      <section>
+        <h3>Recorrido</h3>
+        <button type="button" class="tour-start" id="btn-tour">Explicar paso a paso</button>
+        <div class="step" id="step" hidden>
+          <p class="kicker" id="step-kicker">Paso 1 de 5</p>
+          <h4 id="step-title">El cuadro</h4>
+          <p id="step-body"></p>
+          <div class="step-nav">
+            <button type="button" class="ghost" id="btn-prev">Anterior</button>
+            <button type="button" class="primary" id="btn-next">Siguiente</button>
+          </div>
+          <button type="button" class="textish" id="btn-close-tour">Cerrar explicación</button>
+        </div>
+      </section>
+
+      <section class="legend">
+        <h3>Leyenda</h3>
+        <ul id="legend"></ul>
+      </section>
+
+      <p class="keys" id="keys"></p>
+    </aside>
+  </main>
+
+  <p id="live" class="sr-only" aria-live="polite"></p>
+  <div id="tip" role="tooltip"></div>
+  <script src="app.js?v=vista3d50"></script>
+  <script src="hogar.js?v=vista3d50"></script>
+  <script type="module" src="vista3d.js?v=vista3d50"></script>
+</body>
+</html>
